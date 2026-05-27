@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Azéle · Studio sign-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Great+Vibes&family=Italiana&family=Cormorant+Infant:ital,wght@1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ivory: '#FBF6EE', cream: '#F4EADB', champagne: '#E8D9BE',
+          gold: '#C9A567', deepgold: '#A07E3F', mocha: '#5C4630',
+          espresso: '#3B2A1C', blush: '#F1DCC7',
+        },
+        fontFamily: {
+          display: ['"Italiana"', 'serif'],
+          serif: ['"Cormorant Garamond"', 'serif'],
+          infant: ['"Cormorant Infant"', 'serif'],
+          script: ['"Great Vibes"', 'cursive'],
+          sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Cormorant Garamond', serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #C9A567; color: #FBF6EE; }
+  .field-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #5C4630; opacity: 0.7; }
+  .field {
+    width: 100%; margin-top: 8px; padding: 14px 16px;
+    background: #F4EADB; border: 1px solid rgba(201,165,103,0.25);
+    border-radius: 12px; font-family: 'Cormorant Garamond', serif; font-size: 17px;
+    color: #3B2A1C; outline: none;
+    transition: border-color .3s, background .3s, box-shadow .3s;
+  }
+  .field:focus { border-color: #C9A567; background: #FBF6EE; box-shadow: 0 0 0 4px rgba(201,165,103,0.15); }
+  .grain {
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size: 200px 200px; mix-blend-mode: multiply;
+  }
+  .petal {
+    position: absolute; border-radius: 50% 0 50% 50%;
+    background: radial-gradient(circle at 30% 30%, #F7E6C2, #C9A567);
+    opacity: 0.25; filter: blur(1px);
+    animation: drift 14s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%,100% { transform: translateY(0) translateX(0) rotate(0); }
+    50% { transform: translateY(-30px) translateX(20px) rotate(25deg); }
+  }
+  .sparkle-ring {
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    border: 1px dashed rgba(201,165,103,0.35);
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fade-up { animation: fadeUp 0.9s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body class="bg-ivory text-mocha min-h-screen overflow-hidden">
+
+  <!-- soft gradient backdrop -->
+  <div class="absolute inset-0 -z-10 bg-gradient-to-br from-ivory via-cream to-blush"></div>
+  <div class="grain pointer-events-none fixed inset-0 z-0 opacity-[0.07]"></div>
+
+  <!-- petals -->
+  <div class="petal" style="width:70px;height:70px;top:8%;left:6%;"></div>
+  <div class="petal" style="width:40px;height:40px;top:75%;left:12%;animation-delay:-4s;"></div>
+  <div class="petal" style="width:90px;height:90px;top:12%;right:8%;animation-delay:-8s;"></div>
+  <div class="petal" style="width:30px;height:30px;bottom:14%;right:24%;animation-delay:-2s;"></div>
+  <div class="petal" style="width:55px;height:55px;top:55%;left:48%;animation-delay:-11s;opacity:0.18;"></div>
+
+  <!-- background sparkle ring -->
+  <div class="absolute inset-0 flex items-center justify-center pointer-events-none -z-0 opacity-60">
+    <div class="sparkle-ring"></div>
+  </div>
+
+  <div class="relative z-10 min-h-screen flex items-center justify-center px-6 py-12">
+
+    <div class="w-full max-w-md fade-up">
+
+      <!-- Brand -->
+      <div class="text-center mb-10">
+        <p class="font-script text-gold text-3xl leading-none">welcome to</p>
+        <p class="font-display text-7xl text-espresso leading-none mt-1">
+          Az<span class="font-script text-gold text-[1.15em] leading-none">é</span>le
+        </p>
+        <p class="uppercase tracking-[0.35em] text-[10px] text-deepgold mt-4">Catalogue Studio</p>
+      </div>
+
+      <!-- Card -->
+      <div class="bg-ivory border border-champagne/60 rounded-[28px] p-9 shadow-[0_30px_60px_-25px_rgba(160,126,63,0.35)]">
+        <h1 class="font-display text-3xl text-espresso text-center leading-tight">Sign in to continue</h1>
+        <p class="font-infant italic text-center text-mocha/65 mt-2">Only you can add or edit the pieces.</p>
+
+        {% if error %}
+        <div class="mt-6 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm text-center font-infant italic">
+          {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('login_post') }}{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}" class="mt-6 space-y-5">
+          <label class="block">
+            <span class="field-label">Username</span>
+            <input class="field" type="text" name="username" required autofocus autocomplete="username" />
+          </label>
+          <label class="block">
+            <span class="field-label">Password</span>
+            <input class="field" type="password" name="password" required autocomplete="current-password" />
+          </label>
+
+          <button type="submit"
+            class="w-full inline-flex items-center justify-center gap-3 bg-espresso text-ivory py-4 rounded-full hover:bg-gold hover:text-espresso transition uppercase tracking-[0.25em] text-[11px]">
+            <span>Sign in</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Back to shop -->
+      <p class="text-center mt-8">
+        <a href="/" class="text-[11px] uppercase tracking-[0.3em] text-deepgold hover:text-espresso border-b border-gold/40 pb-1">
+          ← Back to the shop
+        </a>
+      </p>
+
+    </div>
+  </div>
+
+</body>
+</html>

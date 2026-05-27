@@ -1,11 +1,15 @@
 """Azéle catalogue backend — Flask app with admin upload UI + JSON-backed product API."""
 import json
 import os
+import secrets
 import time
 import uuid
+from datetime import timedelta
+from functools import wraps
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import (Flask, jsonify, redirect, render_template, request,
+                   send_from_directory, session, url_for)
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
@@ -35,6 +39,30 @@ PRESET_BGS = [
 app = Flask(__name__)
 CORS(app)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB cap on uploads
+
+# ---- auth config (override on Render via env vars: AZELE_SECRET, ADMIN_USER, ADMIN_PASS) ----
+app.secret_key = os.environ.get("AZELE_SECRET") or secrets.token_hex(32)
+ADMIN_USER = os.environ.get("ADMIN_USER", "arisha")
+ADMIN_PASS = os.environ.get("ADMIN_PASS", "arishaAzele")
+
+app.config.update(
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # Render sets RENDER=true on its platform — enable secure cookies there
+    SESSION_COOKIE_SECURE=os.environ.get("RENDER", "").lower() == "true",
+)
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if not session.get("admin"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "unauthorized"}), 401
+            return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapper
 
 
 def load_db():
@@ -85,6 +113,7 @@ def api_list():
 
 
 @app.post("/api/products")
+@login_required
 def api_create():
     f = request.form
     name = (f.get("name") or "").strip()
@@ -120,6 +149,7 @@ def api_create():
 
 
 @app.delete("/api/products/<pid>")
+@login_required
 def api_delete(pid):
     items = load_db()
     target = next((p for p in items if p["id"] == pid), None)
@@ -155,12 +185,43 @@ def shop_css():
 
 # ---- Admin UI ----
 @app.get("/admin")
+@login_required
 def admin():
     return render_template(
         "admin.html",
         categories=CATEGORIES,
         bgs=PRESET_BGS,
     )
+
+
+# ---- Auth ----
+@app.get("/admin/login")
+def login():
+    if session.get("admin"):
+        return redirect(url_for("admin"))
+    return render_template("login.html", error=None)
+
+
+@app.post("/admin/login")
+def login_post():
+    u = (request.form.get("username") or "").strip()
+    p = request.form.get("password") or ""
+    if u == ADMIN_USER and p == ADMIN_PASS:
+        session.clear()
+        session["admin"] = True
+        session.permanent = True
+        nxt = request.args.get("next") or url_for("admin")
+        # only allow same-site redirect targets
+        if not nxt.startswith("/"):
+            nxt = url_for("admin")
+        return redirect(nxt)
+    return render_template("login.html", error="Wrong username or password."), 401
+
+
+@app.post("/admin/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 # Seed on import so it works under gunicorn (which never runs __main__)
