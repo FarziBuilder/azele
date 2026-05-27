@@ -1,0 +1,24 @@
+# Render Blueprint for Azéle
+# https://render.com/docs/blueprint-spec
+#
+# Single web service runs Flask (gunicorn), which serves:
+#   /         → the public shop (index.html)
+#   /admin    → the Catalogue Studio
+#   /api/...  → JSON API
+#   /uploads  → uploaded jewellery photos
+#
+# NOTE: Render free-tier disks are EPHEMERAL — uploaded images and the
+# products.json file are wiped on every redeploy. For permanent storage,
+# upgrade to a paid plan and attach a Render Disk mounted at /opt/render/project/src/backend/data
+services:
+  - type: web
+    name: azele
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 60 app:app
+    healthCheckPath: /api/products
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"

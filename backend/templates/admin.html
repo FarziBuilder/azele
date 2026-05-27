@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Azéle · Catalogue Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Great+Vibes&family=Italiana&family=Cormorant+Infant:ital,wght@0,300;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ivory: '#FBF6EE', cream: '#F4EADB', champagne: '#E8D9BE',
+          gold: '#C9A567', deepgold: '#A07E3F', mocha: '#5C4630',
+          espresso: '#3B2A1C', blush: '#F1DCC7',
+        },
+        fontFamily: {
+          display: ['"Italiana"', 'serif'],
+          serif: ['"Cormorant Garamond"', 'serif'],
+          infant: ['"Cormorant Infant"', 'serif'],
+          script: ['"Great Vibes"', 'cursive'],
+          sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Cormorant Garamond', serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #C9A567; color: #FBF6EE; }
+  .field-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #5C4630; opacity: 0.7; }
+  .field {
+    width: 100%; margin-top: 8px; padding: 12px 14px;
+    background: #F4EADB; border: 1px solid rgba(201,165,103,0.25);
+    border-radius: 12px; font-family: 'Cormorant Garamond', serif; font-size: 16px;
+    color: #3B2A1C; outline: none;
+    transition: border-color .3s, background .3s, box-shadow .3s;
+  }
+  .field:focus { border-color: #C9A567; background: #FBF6EE; box-shadow: 0 0 0 4px rgba(201,165,103,0.15); }
+  .pill-cat {
+    padding: 6px 14px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    border-radius: 999px; cursor: pointer; transition: all .3s;
+    border: 1px solid rgba(201,165,103,0.4); color: #5C4630; background: #FBF6EE;
+  }
+  .pill-cat.active { background: #3B2A1C; color: #C9A567; border-color: #3B2A1C; }
+  .swatch {
+    width: 100%; aspect-ratio: 1/1; border-radius: 12px; cursor: pointer;
+    border: 2px solid transparent; transition: transform .3s, border-color .3s;
+  }
+  .swatch:hover { transform: scale(1.05); }
+  .swatch.active { border-color: #3B2A1C; transform: scale(1.05); box-shadow: 0 8px 20px -8px rgba(92,70,48,0.5); }
+  .grain {
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.4 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size: 200px 200px; mix-blend-mode: multiply;
+  }
+  .product-tile { transition: transform .35s, box-shadow .35s; }
+  .product-tile:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -15px rgba(160,126,63,0.35); }
+  .drop-zone { transition: border-color .3s, background .3s; }
+  .drop-zone.over { border-color: #C9A567; background: #FBF6EE; }
+  .toast {
+    position: fixed; top: 24px; right: 24px; z-index: 80;
+    background: #3B2A1C; color: #FBF6EE; padding: 14px 22px;
+    border-radius: 12px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.4);
+    font-family: 'Cormorant Garamond', serif; font-size: 15px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .toast.error { background: #8a2c2c; }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: #C9A567; }
+  .toast.error .dot { background: #FBF6EE; }
+</style>
+</head>
+<body class="bg-ivory text-mocha min-h-screen" x-data="adminApp()" x-init="loadProducts()">
+
+  <div class="grain pointer-events-none fixed inset-0 z-0 opacity-[0.06]"></div>
+
+  <!-- Toast -->
+  <template x-if="toast.show">
+    <div class="toast" :class="toast.type === 'error' && 'error'" x-transition>
+      <span class="dot"></span>
+      <span x-text="toast.message"></span>
+    </div>
+  </template>
+
+  <!-- Header -->
+  <header class="relative z-10 border-b border-champagne/50 bg-ivory/80 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-8 py-6 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <span class="font-display text-4xl text-espresso leading-none">Az<span class="font-script text-gold text-5xl">é</span>le</span>
+        <span class="h-8 w-px bg-champagne"></span>
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.3em] text-deepgold">Catalogue Studio</p>
+          <p class="font-infant italic text-mocha/70 text-sm">Add, edit and arrange the pieces in your shop.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/" target="_blank" class="text-[11px] uppercase tracking-[0.25em] text-deepgold hover:text-espresso border-b border-gold/40 pb-1">View shop ↗</a>
+        <span class="px-3 py-1.5 rounded-full bg-gold/15 text-deepgold text-xs">
+          <span x-text="products.length"></span> piece<span x-show="products.length !== 1">s</span> live
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-8 py-10 grid lg:grid-cols-5 gap-10">
+
+    <!-- ===== UPLOAD FORM ===== -->
+    <section class="lg:col-span-2">
+      <div class="bg-ivory border border-champagne/60 rounded-3xl p-8 shadow-[0_20px_50px_-25px_rgba(160,126,63,0.3)] sticky top-8">
+        <span class="font-script text-gold text-2xl">add a piece</span>
+        <h2 class="font-display text-4xl text-espresso leading-tight mt-1">New jewellery</h2>
+        <p class="font-infant italic text-mocha/70 mt-2">Fill in the details — it appears in the shop instantly.</p>
+
+        <form @submit.prevent="submit()" class="mt-7 space-y-5">
+
+          <!-- Category pills -->
+          <div>
+            <p class="field-label">Category</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {% for c in categories %}
+              <button type="button" class="pill-cat" :class="form.cat === '{{ c }}' && 'active'"
+                @click="form.cat = '{{ c }}'">{{ c }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <label class="block">
+            <span class="field-label">Name</span>
+            <input class="field" type="text" required x-model="form.name" placeholder="e.g. Layla Pendant" />
+          </label>
+
+          <label class="block">
+            <span class="field-label">Subtitle</span>
+            <input class="field" type="text" x-model="form.subtitle" placeholder="A short, romantic description" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-4">
+            <label class="block">
+              <span class="field-label">Price (₹)</span>
+              <input class="field" type="text" x-model="form.price" placeholder="1249" />
+            </label>
+            <label class="block">
+              <span class="field-label">Image (optional)</span>
+              <input class="field" type="file" accept="image/*" @change="form.image = $event.target.files[0]" />
+            </label>
+          </div>
+
+          <label class="block">
+            <span class="field-label">Long description</span>
+            <textarea class="field resize-none" rows="3" x-model="form.description" placeholder="Materials, finish, story behind the piece..."></textarea>
+          </label>
+
+          <!-- BG swatches -->
+          <div>
+            <p class="field-label">Card backdrop</p>
+            <div class="mt-2 grid grid-cols-4 gap-3">
+              {% for bg in bgs %}
+              <button type="button" class="swatch" :class="form.bg === `{{ bg.value }}` && 'active'"
+                @click="form.bg = `{{ bg.value }}`"
+                style="background: {{ bg.value }};" title="{{ bg.name }}"></button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Live preview -->
+          <div class="mt-4">
+            <p class="field-label mb-2">Preview</p>
+            <div class="rounded-2xl overflow-hidden border border-champagne/50" :style="`background: ${form.bg}`">
+              <div class="aspect-[4/3] relative flex items-center justify-center">
+                <template x-if="previewImage">
+                  <img :src="previewImage" class="absolute inset-0 w-full h-full object-cover" />
+                </template>
+                <template x-if="!previewImage">
+                  <div class="text-ivory/80 text-center">
+                    <p class="font-display text-3xl" x-text="form.name || 'Your piece'"></p>
+                    <p class="font-infant italic mt-1" x-text="form.subtitle || 'a glimpse of what arrives'"></p>
+                  </div>
+                </template>
+                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="form.cat"></span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" :disabled="busy"
+            class="w-full inline-flex items-center justify-center gap-3 bg-espresso text-ivory py-4 rounded-full hover:bg-gold hover:text-espresso transition uppercase tracking-[0.25em] text-[11px] disabled:opacity-50">
+            <span x-text="busy ? 'Adding…' : 'Add to catalogue'"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== PRODUCT LIST ===== -->
+    <section class="lg:col-span-3">
+
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
+        <div>
+          <span class="font-script text-gold text-2xl">your catalogue</span>
+          <h2 class="font-display text-4xl text-espresso leading-tight mt-1">Live pieces</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="pill-cat" :class="filter === 'all' && 'active'" @click="filter = 'all'">all</button>
+          {% for c in categories %}
+          <button class="pill-cat" :class="filter === '{{ c }}' && 'active'" @click="filter = '{{ c }}'">{{ c }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div x-show="loading" class="text-center py-20 text-mocha/60 font-infant italic">Loading the catalogue…</div>
+
+      <div x-show="!loading && filteredProducts.length === 0" class="text-center py-20">
+        <p class="font-infant italic text-mocha/60 text-lg">Nothing here yet — add your first piece on the left.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <template x-for="p in filteredProducts" :key="p.id">
+          <article class="product-tile bg-ivory border border-champagne/60 rounded-2xl overflow-hidden">
+            <div class="aspect-[4/3] relative flex items-center justify-center" :style="`background: ${p.bg}`">
+              <template x-if="p.image_url">
+                <img :src="p.image_url" :alt="p.name" class="absolute inset-0 w-full h-full object-cover" />
+              </template>
+              <template x-if="!p.image_url">
+                <span class="font-display text-3xl text-ivory/85" x-text="p.name"></span>
+              </template>
+              <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="p.cat"></span>
+              <button @click="remove(p)" class="absolute top-3 right-3 w-8 h-8 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-red-600 hover:text-white transition" title="Remove">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+            <div class="px-5 py-4">
+              <h3 class="font-display text-2xl text-espresso leading-tight" x-text="p.name"></h3>
+              <p class="font-infant italic text-mocha/60 text-sm mt-0.5" x-text="p.subtitle || '—'"></p>
+              <div class="flex items-center justify-between mt-3">
+                <p class="text-deepgold font-medium">₹<span x-text="p.price"></span></p>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-mocha/50" x-text="timeAgo(p.created_at)"></p>
+              </div>
+            </div>
+          </article>
+        </template>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 max-w-7xl mx-auto px-8 py-10 border-t border-champagne/40 mt-10 text-center text-mocha/60 text-sm">
+    Azéle Catalogue Studio · changes save instantly to <code>data/products.json</code>
+  </footer>
+
+<script>
+  const PRESET_BGS_FALLBACK = "{{ bgs[0].value }}";
+
+  function adminApp() {
+    return {
+      loading: true,
+      busy: false,
+      products: [],
+      filter: 'all',
+      toast: { show: false, message: '', type: 'ok' },
+      form: {
+        cat: 'necklaces',
+        name: '',
+        subtitle: '',
+        price: '',
+        description: '',
+        bg: PRESET_BGS_FALLBACK,
+        image: null,
+      },
+
+      get filteredProducts() {
+        if (this.filter === 'all') return this.products;
+        return this.products.filter(p => p.cat === this.filter);
+      },
+
+      get previewImage() {
+        if (!this.form.image) return null;
+        return URL.createObjectURL(this.form.image);
+      },
+
+      async loadProducts() {
+        this.loading = true;
+        try {
+          const r = await fetch('/api/products');
+          this.products = await r.json();
+        } catch (e) {
+          this.notify('Could not reach the API', 'error');
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      async submit() {
+        if (!this.form.name.trim()) return this.notify('Give the piece a name first', 'error');
+        this.busy = true;
+        try {
+          const fd = new FormData();
+          ['cat','name','subtitle','price','description','bg'].forEach(k => fd.append(k, this.form[k] ?? ''));
+          if (this.form.image) fd.append('image', this.form.image);
+          const r = await fetch('/api/products', { method: 'POST', body: fd });
+          if (!r.ok) {
+            const e = await r.json().catch(()=>({error:'failed'}));
+            throw new Error(e.error || 'failed');
+          }
+          const created = await r.json();
+          this.products.unshift(created);
+          this.notify(`✦ ${created.name} added to the catalogue`);
+          this.resetForm();
+        } catch (e) {
+          this.notify(e.message, 'error');
+        } finally {
+          this.busy = false;
+        }
+      },
+
+      async remove(p) {
+        if (!confirm(`Remove "${p.name}" from the catalogue?`)) return;
+        try {
+          const r = await fetch('/api/products/' + p.id, { method: 'DELETE' });
+          if (!r.ok && r.status !== 204) throw new Error('failed');
+          this.products = this.products.filter(x => x.id !== p.id);
+          this.notify(`${p.name} removed`);
+        } catch (e) {
+          this.notify('Could not remove the piece', 'error');
+        }
+      },
+
+      resetForm() {
+        this.form.name = '';
+        this.form.subtitle = '';
+        this.form.price = '';
+        this.form.description = '';
+        this.form.image = null;
+        // keep cat and bg as defaults for fast repeat uploads
+      },
+
+      notify(message, type='ok') {
+        this.toast = { show: true, message, type };
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => this.toast.show = false, 3000);
+      },
+
+      timeAgo(ts) {
+        if (!ts) return '';
+        const diff = Date.now()/1000 - ts;
+        if (diff < 60) return 'just now';
+        if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+        return Math.floor(diff/86400) + 'd ago';
+      }
+    }
+  }
+</script>
+</body>
+</html>

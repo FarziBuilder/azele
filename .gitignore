@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+
+# User-generated catalogue data (NEVER commit customer photos / live DB)
+backend/data/products.json
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Claude harness
+.claude/
