@@ -65,6 +65,14 @@ app.config.update(
 )
 
 
+@app.after_request
+def no_cache_api(resp):
+    # Catalogue JSON must always be fresh so admin edits show up immediately.
+    if request.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-store, max-age=0"
+    return resp
+
+
 def login_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):

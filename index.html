@@ -40,7 +40,7 @@
 </script>
 <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-ivory text-mocha font-serif overflow-x-hidden" x-data x-init="$store.az.load()">
+<body class="bg-ivory text-mocha font-serif overflow-x-hidden" x-data x-init="$store.az.start()">
 
   <!-- Decorative grain overlay -->
   <div class="grain-overlay pointer-events-none fixed inset-0 z-[60] opacity-[0.08]"></div>
@@ -740,20 +740,33 @@
         products: FALLBACK_PRODUCTS.map(decorateProduct),
         filter: 'all',
         loaded: false,
+        _wired: false,
         async load() {
+          // Always pull the freshest data — never a stale cached copy.
+          const opts = { cache: 'no-store' };
           let cats = null, prods = null;
           try {
-            const r = await fetch(window.AZELE.API_BASE + '/api/categories');
+            const r = await fetch(window.AZELE.API_BASE + '/api/categories', opts);
             if (r.ok) { const d = await r.json(); if (Array.isArray(d) && d.length) cats = d; }
           } catch (e) {}
           try {
-            const r = await fetch(window.AZELE.API_BASE + '/api/products');
+            const r = await fetch(window.AZELE.API_BASE + '/api/products', opts);
             if (r.ok) { const d = await r.json(); if (Array.isArray(d) && d.length) prods = d; }
           } catch (e) {}
           if (cats) this.categories = cats.map(decorateCategory);
           if (prods) this.products = prods.map(decorateProduct);
           if (!cats && !prods) console.info('Azéle backend offline — showing demo catalogue.');
           this.loaded = true;
+        },
+        // Load once, then refresh whenever the visitor returns to the tab
+        // (so uploads made in the admin show up without a manual refresh).
+        start() {
+          this.load();
+          if (!this._wired) {
+            this._wired = true;
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) this.load(); });
+            window.addEventListener('focus', () => this.load());
+          }
         },
         catName(slug) {
           const c = this.categories.find(x => x.id === slug);
