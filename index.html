@@ -121,86 +121,25 @@
         </div>
       </div>
 
-      <!-- Hero visual: stacked SVG jewel cards -->
-      <div class="relative h-[560px] hidden lg:block">
+      <!-- Hero visual: floating category cards (thumbnails from the catalogue) -->
+      <div class="relative h-[560px] hidden lg:block" x-data="heroData">
         <div class="absolute inset-0 hero-aura"></div>
 
-        <div class="card-tile float-slow" style="top:6%; left:8%; transform:rotate(-7deg);">
-          <div class="tile-inner">
-            <div class="tile-badge">Necklaces</div>
-            <svg viewBox="0 0 200 200" class="w-44 h-44">
-              <defs>
-                <radialGradient id="g1" cx="50%" cy="40%" r="60%">
-                  <stop offset="0%" stop-color="#F7E6C2"/>
-                  <stop offset="100%" stop-color="#C9A567"/>
-                </radialGradient>
-              </defs>
-              <path d="M30,80 Q100,160 170,80" stroke="url(#g1)" stroke-width="2" fill="none" />
-              <circle cx="100" cy="135" r="14" fill="url(#g1)" />
-              <circle cx="100" cy="135" r="4" fill="#FBF6EE" />
-              <g fill="#C9A567">
-                <circle cx="55" cy="92" r="2.5"/><circle cx="70" cy="108" r="2.5"/>
-                <circle cx="85" cy="122" r="2.5"/><circle cx="115" cy="122" r="2.5"/>
-                <circle cx="130" cy="108" r="2.5"/><circle cx="145" cy="92" r="2.5"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <div class="card-tile float-mid" style="top:14%; right:4%; transform:rotate(6deg);">
-          <div class="tile-inner">
-            <div class="tile-badge">Earrings</div>
-            <svg viewBox="0 0 200 200" class="w-40 h-40">
-              <defs>
-                <linearGradient id="g2" x1="0" x2="1">
-                  <stop offset="0" stop-color="#E8D9BE"/><stop offset="1" stop-color="#A07E3F"/>
-                </linearGradient>
-              </defs>
-              <g stroke="url(#g2)" stroke-width="2" fill="none">
-                <circle cx="70" cy="60" r="10"/>
-                <path d="M70,70 L70,110"/>
-                <polygon points="60,110 80,110 70,140" fill="url(#g2)"/>
-                <circle cx="130" cy="60" r="10"/>
-                <path d="M130,70 L130,110"/>
-                <polygon points="120,110 140,110 130,140" fill="url(#g2)"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <div class="card-tile float-fast" style="bottom:8%; left:18%; transform:rotate(4deg);">
-          <div class="tile-inner">
-            <div class="tile-badge">Bracelets</div>
-            <svg viewBox="0 0 200 200" class="w-44 h-40">
-              <defs>
-                <radialGradient id="g3"><stop offset="0" stop-color="#F7E6C2"/><stop offset="1" stop-color="#C9A567"/></radialGradient>
-              </defs>
-              <ellipse cx="100" cy="100" rx="70" ry="32" stroke="url(#g3)" stroke-width="3" fill="none"/>
-              <g fill="url(#g3)">
-                <rect x="60" y="92" width="12" height="16" transform="rotate(-15 66 100)"/>
-                <rect x="88" y="92" width="12" height="16"/>
-                <rect x="116" y="92" width="12" height="16" transform="rotate(15 122 100)"/>
-                <circle cx="76" cy="100" r="3"/><circle cx="106" cy="100" r="3"/><circle cx="134" cy="100" r="3"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <div class="card-tile float-slow" style="bottom:18%; right:14%; transform:rotate(-5deg);">
-          <div class="tile-inner">
-            <div class="tile-badge">Rings</div>
-            <svg viewBox="0 0 200 200" class="w-36 h-36">
-              <defs>
-                <linearGradient id="g4" x1="0" x2="1" y1="0" y2="1">
-                  <stop offset="0" stop-color="#F7E6C2"/><stop offset="1" stop-color="#A07E3F"/>
-                </linearGradient>
-              </defs>
-              <circle cx="100" cy="120" r="40" stroke="url(#g4)" stroke-width="6" fill="none"/>
-              <polygon points="100,55 115,75 100,95 85,75" fill="url(#g4)"/>
-              <polygon points="100,60 110,75 100,90 90,75" fill="#FBF6EE" opacity="0.6"/>
-            </svg>
-          </div>
-        </div>
+        <template x-for="(cat, i) in $store.az.categories.slice(0, 4)" :key="cat.id">
+          <a href="#shop" @click="$store.az.filter = cat.id"
+             class="card-tile" :class="layouts[i].float"
+             :style="`${layouts[i].pos} transform: rotate(${layouts[i].rot});`">
+            <div class="tile-inner">
+              <div class="tile-badge" x-text="cat.name"></div>
+              <template x-if="cat.imageUrl">
+                <img :src="cat.imageUrl" :alt="cat.name" class="w-full aspect-square object-cover rounded-2xl" />
+              </template>
+              <template x-if="!cat.imageUrl">
+                <div class="w-full aspect-square grid place-content-center" x-html="cat.svg"></div>
+              </template>
+            </div>
+          </a>
+        </template>
 
         <!-- soft circular sparkle -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -828,6 +767,16 @@
           const text = extra || "Hi Azéle! ✨ I'd love to know more about your jewellery — could you share the latest collection?";
           return `https://wa.me/${window.AZELE.WA_NUMBER}?text=${encodeURIComponent(text)}`;
         }
+      }));
+
+      // Hero floating cards — first 4 categories, with bespoke positions
+      Alpine.data('heroData', () => ({
+        layouts: [
+          { pos: 'top:6%; left:8%;',      rot: '-7deg', float: 'float-slow' },
+          { pos: 'top:14%; right:4%;',    rot: '6deg',  float: 'float-mid' },
+          { pos: 'bottom:8%; left:18%;',  rot: '4deg',  float: 'float-fast' },
+          { pos: 'bottom:18%; right:14%;', rot: '-5deg', float: 'float-slow' },
+        ],
       }));
 
       // Collections grid
