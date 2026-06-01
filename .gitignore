@@ -9,6 +9,7 @@ env/
 
 # User-generated catalogue data (NEVER commit customer photos / live DB)
 backend/data/products.json
+backend/data/categories.json
 backend/data/uploads/*
 !backend/data/uploads/.gitkeep
 

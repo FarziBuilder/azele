@@ -40,7 +40,7 @@
 </script>
 <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-ivory text-mocha font-serif overflow-x-hidden">
+<body class="bg-ivory text-mocha font-serif overflow-x-hidden" x-data x-init="$store.az.load()">
 
   <!-- Decorative grain overlay -->
   <div class="grain-overlay pointer-events-none fixed inset-0 z-[60] opacity-[0.08]"></div>
@@ -229,7 +229,7 @@
   </section>
 
   <!-- COLLECTIONS -->
-  <section id="collections" class="py-28 relative">
+  <section id="collections" class="py-28 relative" x-data="collectionsData">
     <div class="max-w-7xl mx-auto px-6 lg:px-10">
       <div class="flex flex-col items-center text-center mb-16">
         <span class="font-script text-gold text-3xl">our collections</span>
@@ -240,150 +240,31 @@
           <span class="h-px w-12 bg-gold/50"></span>
         </div>
         <p class="max-w-xl text-mocha/70 mt-6 font-infant italic text-lg">
-          Six handcrafted edits — gathered from quiet mornings, festive evenings,
+          Handcrafted edits — gathered from quiet mornings, festive evenings,
           and the small celebrations that fill the days in between.
         </p>
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-
-        <!-- Necklaces -->
-        <a href="#shop" class="collection-card group" style="--tilt: -1.5deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 30% 30%, #F7E6C2, #E0C58A 60%, #B68B47);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <g stroke="#FBF6EE" stroke-width="1.5" fill="none" opacity="0.7">
-                <path d="M40,120 Q150,260 260,120"/>
-              </g>
-              <g fill="#FBF6EE">
-                <circle cx="150" cy="215" r="22"/>
-                <circle cx="150" cy="215" r="6" fill="#A07E3F"/>
-              </g>
-              <g fill="#FBF6EE" opacity="0.85">
-                <circle cx="80" cy="142" r="3"/><circle cx="100" cy="166" r="3"/><circle cx="125" cy="190" r="3"/>
-                <circle cx="175" cy="190" r="3"/><circle cx="200" cy="166" r="3"/><circle cx="220" cy="142" r="3"/>
-              </g>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">01</p>
-            <h3>Necklaces</h3>
-            <p class="caption">Pendants, chokers & layered chains</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
-        <!-- Earrings -->
-        <a href="#shop" class="collection-card group" style="--tilt: 1.5deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 70% 30%, #F1DCC7, #D7B989 60%, #A07E3F);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <g stroke="#FBF6EE" fill="none" stroke-width="2">
-                <circle cx="110" cy="100" r="14"/>
-                <path d="M110,114 L110,170"/>
-                <polygon points="92,170 128,170 110,210" fill="#FBF6EE"/>
-                <circle cx="190" cy="100" r="14"/>
-                <path d="M190,114 L190,170"/>
-                <polygon points="172,170 208,170 190,210" fill="#FBF6EE"/>
-              </g>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">02</p>
-            <h3>Earrings</h3>
-            <p class="caption">Studs, jhumkas & dainty drops</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
-        <!-- Bracelets -->
-        <a href="#shop" class="collection-card group" style="--tilt: -1deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 50% 60%, #F7E6C2, #C9A567 60%, #8B6A30);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <ellipse cx="150" cy="150" rx="110" ry="48" stroke="#FBF6EE" stroke-width="3" fill="none"/>
-              <g fill="#FBF6EE">
-                <rect x="90" y="138" width="18" height="24" transform="rotate(-12 99 150)"/>
-                <rect x="140" y="138" width="18" height="24"/>
-                <rect x="190" y="138" width="18" height="24" transform="rotate(12 199 150)"/>
-              </g>
-              <g fill="#A07E3F">
-                <circle cx="115" cy="150" r="3.5"/><circle cx="149" cy="150" r="3.5"/><circle cx="183" cy="150" r="3.5"/>
-              </g>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">03</p>
-            <h3>Bracelets</h3>
-            <p class="caption">Tennis, beaded & cuff styles</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
-        <!-- Rings -->
-        <a href="#shop" class="collection-card group" style="--tilt: 1deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 30% 60%, #F1DCC7, #C9A567 65%, #5C4630);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <circle cx="150" cy="170" r="55" stroke="#FBF6EE" stroke-width="8" fill="none"/>
-              <polygon points="150,80 175,120 150,160 125,120" fill="#FBF6EE"/>
-              <polygon points="150,90 168,120 150,150 132,120" fill="#E8D9BE"/>
-              <polygon points="150,100 160,120 150,140 140,120" fill="#FBF6EE" opacity="0.9"/>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">04</p>
-            <h3>Rings</h3>
-            <p class="caption">Statement, stackable & solitaires</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
-        <!-- Anklets -->
-        <a href="#shop" class="collection-card group" style="--tilt: -2deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 60% 40%, #F1DCC7, #DCB984 60%, #A07E3F);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <path d="M40,140 Q150,200 260,140" stroke="#FBF6EE" stroke-width="2" fill="none"/>
-              <g fill="#FBF6EE">
-                <circle cx="60" cy="148" r="4"/><circle cx="90" cy="162" r="4"/>
-                <circle cx="120" cy="173" r="4"/><circle cx="150" cy="176" r="4"/>
-                <circle cx="180" cy="173" r="4"/><circle cx="210" cy="162" r="4"/><circle cx="240" cy="148" r="4"/>
-              </g>
-              <g fill="#A07E3F">
-                <path d="M150,180 l4,8 l8,1 l-6,6 l2,8 l-8,-4 l-8,4 l2,-8 l-6,-6 l8,-1 z"/>
-              </g>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">05</p>
-            <h3>Anklets</h3>
-            <p class="caption">Charms, payals & beaded delights</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
-        <!-- Bridal Sets -->
-        <a href="#shop" class="collection-card group" style="--tilt: 2deg">
-          <div class="collection-art" style="background: radial-gradient(circle at 50% 30%, #F1DCC7, #C9A567 60%, #5C4630);">
-            <svg viewBox="0 0 300 300" class="w-full h-full">
-              <!-- crown-ish -->
-              <g stroke="#FBF6EE" stroke-width="2" fill="none">
-                <path d="M70,200 Q150,260 230,200"/>
-                <circle cx="100" cy="130" r="9"/><circle cx="200" cy="130" r="9"/>
-                <path d="M100,139 L100,170" /><path d="M200,139 L200,170"/>
-                <polygon points="90,170 110,170 100,200" fill="#FBF6EE"/>
-                <polygon points="190,170 210,170 200,200" fill="#FBF6EE"/>
-              </g>
-              <g fill="#FBF6EE">
-                <circle cx="150" cy="225" r="16"/>
-                <circle cx="150" cy="225" r="4" fill="#A07E3F"/>
-              </g>
-            </svg>
-          </div>
-          <div class="collection-info">
-            <p class="serif-num">06</p>
-            <h3>Bridal Sets</h3>
-            <p class="caption">Curated for the big day</p>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-
+        <template x-for="(cat, i) in $store.az.categories" :key="cat.id">
+          <a href="#shop" @click="$store.az.filter = cat.id"
+             class="collection-card group" :style="`--tilt: ${tilts[i % tilts.length]}`">
+            <div class="collection-art" :style="`background: ${cat.bg}`">
+              <template x-if="cat.imageUrl">
+                <img :src="cat.imageUrl" :alt="cat.name" class="w-full h-full object-cover" />
+              </template>
+              <template x-if="!cat.imageUrl">
+                <div class="w-full h-full grid place-content-center" x-html="cat.svg"></div>
+              </template>
+            </div>
+            <div class="collection-info">
+              <p class="serif-num" x-text="String(i + 1).padStart(2, '0')"></p>
+              <h3 x-text="cat.name"></h3>
+              <p class="caption" x-text="cat.caption"></p>
+              <span class="arrow">→</span>
+            </div>
+          </a>
+        </template>
       </div>
     </div>
   </section>
@@ -401,10 +282,12 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <template x-for="cat in ['all','necklaces','earrings','bracelets','rings','anklets','sets']" :key="cat">
-            <button @click="filter = cat" :class="filter === cat ? 'bg-espresso text-ivory border-espresso' : 'text-mocha border-champagne/60 hover:border-gold hover:text-gold'"
+          <button @click="$store.az.filter = 'all'" :class="$store.az.filter === 'all' ? 'bg-espresso text-ivory border-espresso' : 'text-mocha border-champagne/60 hover:border-gold hover:text-gold'"
+            class="px-5 py-2 text-[11px] uppercase tracking-[0.25em] rounded-full border transition">all</button>
+          <template x-for="c in $store.az.categories" :key="c.id">
+            <button @click="$store.az.filter = c.id" :class="$store.az.filter === c.id ? 'bg-espresso text-ivory border-espresso' : 'text-mocha border-champagne/60 hover:border-gold hover:text-gold'"
               class="px-5 py-2 text-[11px] uppercase tracking-[0.25em] rounded-full border transition">
-              <span x-text="cat"></span>
+              <span x-text="c.name"></span>
             </button>
           </template>
         </div>
@@ -412,10 +295,9 @@
 
       <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
 
-        <!-- product cards generated -->
-        <template x-for="p in products" :key="p.id">
-          <article x-show="filter === 'all' || filter === p.cat" x-transition.opacity
-            class="product-card group">
+        <!-- product cards generated (filtered reactively by the active category) -->
+        <template x-for="p in ($store.az.filter === 'all' ? $store.az.products : $store.az.products.filter(x => x.cat === $store.az.filter))" :key="p.id">
+          <article class="product-card group">
             <div class="product-image" :style="`background: ${p.bg}`">
               <div class="aspect-square flex items-center justify-center relative overflow-hidden">
                 <div class="absolute inset-0 noise opacity-30"></div>
@@ -425,7 +307,7 @@
                 <template x-if="!p.imageUrl">
                   <div class="product-svg" x-html="p.svg"></div>
                 </template>
-                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full z-10" x-text="p.cat"></span>
+                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full z-10" x-text="$store.az.catName(p.cat)"></span>
                 <button class="absolute top-3 right-3 w-9 h-9 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-gold hover:text-ivory transition z-10" aria-label="favourite">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 </button>
@@ -769,7 +651,7 @@
         </ul>
       </div>
 
-      <form class="bg-ivory border border-champagne/60 rounded-[28px] p-10 lg:p-14 shadow-soft" @submit.prevent="alert('Thank you — we\\'ll be in touch with love ✨')">
+      <form class="bg-ivory border border-champagne/60 rounded-[28px] p-10 lg:p-14 shadow-soft" @submit.prevent="$el.reset(); alert('Thank you! We will be in touch with love ✨')">
         <h3 class="font-display text-4xl text-espresso">Tell us what you love</h3>
         <p class="text-mocha/70 mt-2 font-infant italic">We respond within a day, often sooner.</p>
 
@@ -817,11 +699,9 @@
       <div>
         <p class="text-[11px] uppercase tracking-[0.3em] text-gold mb-4">Shop</p>
         <ul class="space-y-2 text-sm">
-          <li><a class="hover:text-gold" href="#shop">Necklaces</a></li>
-          <li><a class="hover:text-gold" href="#shop">Earrings</a></li>
-          <li><a class="hover:text-gold" href="#shop">Bracelets</a></li>
-          <li><a class="hover:text-gold" href="#shop">Rings</a></li>
-          <li><a class="hover:text-gold" href="#shop">Bridal Sets</a></li>
+          <template x-for="c in $store.az.categories" :key="c.id">
+            <li><a class="hover:text-gold" href="#shop" @click="$store.az.filter = c.id" x-text="c.name"></a></li>
+          </template>
         </ul>
       </div>
       <div>
@@ -851,8 +731,20 @@
       WA_NUMBER: '918081482055',
     };
 
-    // SVG placeholders by category (used when no image uploaded)
-    const SVGS = {
+    // ----- decorative SVG fallbacks (used only when no image is uploaded) -----
+    // Large category-card art, keyed by the seeded category slugs
+    const CAT_SVGS = {
+      necklaces: '<svg viewBox="0 0 300 300" class="w-full h-full"><g stroke="#FBF6EE" stroke-width="1.5" fill="none" opacity="0.7"><path d="M40,120 Q150,260 260,120"/></g><g fill="#FBF6EE"><circle cx="150" cy="215" r="22"/><circle cx="150" cy="215" r="6" fill="#A07E3F"/></g><g fill="#FBF6EE" opacity="0.85"><circle cx="80" cy="142" r="3"/><circle cx="100" cy="166" r="3"/><circle cx="125" cy="190" r="3"/><circle cx="175" cy="190" r="3"/><circle cx="200" cy="166" r="3"/><circle cx="220" cy="142" r="3"/></g></svg>',
+      earrings: '<svg viewBox="0 0 300 300" class="w-full h-full"><g stroke="#FBF6EE" fill="none" stroke-width="2"><circle cx="110" cy="100" r="14"/><path d="M110,114 L110,170"/><polygon points="92,170 128,170 110,210" fill="#FBF6EE"/><circle cx="190" cy="100" r="14"/><path d="M190,114 L190,170"/><polygon points="172,170 208,170 190,210" fill="#FBF6EE"/></g></svg>',
+      bracelets: '<svg viewBox="0 0 300 300" class="w-full h-full"><ellipse cx="150" cy="150" rx="110" ry="48" stroke="#FBF6EE" stroke-width="3" fill="none"/><g fill="#FBF6EE"><rect x="90" y="138" width="18" height="24" transform="rotate(-12 99 150)"/><rect x="140" y="138" width="18" height="24"/><rect x="190" y="138" width="18" height="24" transform="rotate(12 199 150)"/></g><g fill="#A07E3F"><circle cx="115" cy="150" r="3.5"/><circle cx="149" cy="150" r="3.5"/><circle cx="183" cy="150" r="3.5"/></g></svg>',
+      rings: '<svg viewBox="0 0 300 300" class="w-full h-full"><circle cx="150" cy="170" r="55" stroke="#FBF6EE" stroke-width="8" fill="none"/><polygon points="150,80 175,120 150,160 125,120" fill="#FBF6EE"/><polygon points="150,90 168,120 150,150 132,120" fill="#E8D9BE"/><polygon points="150,100 160,120 150,140 140,120" fill="#FBF6EE" opacity="0.9"/></svg>',
+      anklets: '<svg viewBox="0 0 300 300" class="w-full h-full"><path d="M40,140 Q150,200 260,140" stroke="#FBF6EE" stroke-width="2" fill="none"/><g fill="#FBF6EE"><circle cx="60" cy="148" r="4"/><circle cx="90" cy="162" r="4"/><circle cx="120" cy="173" r="4"/><circle cx="150" cy="176" r="4"/><circle cx="180" cy="173" r="4"/><circle cx="210" cy="162" r="4"/><circle cx="240" cy="148" r="4"/></g><g fill="#A07E3F"><path d="M150,180 l4,8 l8,1 l-6,6 l2,8 l-8,-4 l-8,4 l2,-8 l-6,-6 l8,-1 z"/></g></svg>',
+      sets: '<svg viewBox="0 0 300 300" class="w-full h-full"><g stroke="#FBF6EE" stroke-width="2" fill="none"><path d="M70,200 Q150,260 230,200"/><circle cx="100" cy="130" r="9"/><circle cx="200" cy="130" r="9"/><path d="M100,139 L100,170"/><path d="M200,139 L200,170"/><polygon points="90,170 110,170 100,200" fill="#FBF6EE"/><polygon points="190,170 210,170 200,200" fill="#FBF6EE"/></g><g fill="#FBF6EE"><circle cx="150" cy="225" r="16"/><circle cx="150" cy="225" r="4" fill="#A07E3F"/></g></svg>'
+    };
+    const CAT_GENERIC = '<svg viewBox="0 0 300 300" class="w-full h-full"><polygon points="150,80 196,150 150,220 104,150" fill="#FBF6EE"/><polygon points="150,108 174,150 150,192 126,150" fill="#E8D9BE"/><g fill="#FBF6EE" opacity="0.85"><circle cx="92" cy="110" r="3"/><circle cx="208" cy="110" r="3"/><circle cx="92" cy="190" r="3"/><circle cx="208" cy="190" r="3"/></g></svg>';
+
+    // Smaller product-card art
+    const PRODUCT_SVGS = {
       necklaces: '<svg viewBox="0 0 200 200" class="w-32 h-32"><path d="M30,80 Q100,150 170,80" stroke="#FBF6EE" stroke-width="1.5" fill="none"/><circle cx="100" cy="135" r="14" fill="#FBF6EE"/><circle cx="100" cy="135" r="4" fill="#A07E3F"/></svg>',
       earrings: '<svg viewBox="0 0 200 200" class="w-32 h-32"><g stroke="#FBF6EE" stroke-width="2" fill="none"><circle cx="70" cy="70" r="10"/><path d="M70,80 L70,120"/><polygon points="58,120 82,120 70,150" fill="#FBF6EE"/><circle cx="130" cy="70" r="10"/><path d="M130,80 L130,120"/><polygon points="118,120 142,120 130,150" fill="#FBF6EE"/></g></svg>',
       bracelets: '<svg viewBox="0 0 200 200" class="w-36 h-32"><ellipse cx="100" cy="100" rx="72" ry="30" stroke="#FBF6EE" stroke-width="3" fill="none"/><g fill="#FBF6EE"><circle cx="60" cy="100" r="4"/><circle cx="80" cy="100" r="4"/><circle cx="100" cy="100" r="4"/><circle cx="120" cy="100" r="4"/><circle cx="140" cy="100" r="4"/></g></svg>',
@@ -860,18 +752,33 @@
       anklets: '<svg viewBox="0 0 200 200" class="w-36 h-32"><path d="M30,100 Q100,150 170,100" stroke="#FBF6EE" stroke-width="2" fill="none"/><g fill="#FBF6EE"><circle cx="45" cy="108" r="3"/><circle cx="70" cy="126" r="3"/><circle cx="100" cy="135" r="3"/><circle cx="130" cy="126" r="3"/><circle cx="155" cy="108" r="3"/></g></svg>',
       sets: '<svg viewBox="0 0 200 200" class="w-32 h-32"><g stroke="#FBF6EE" stroke-width="2" fill="none"><circle cx="70" cy="60" r="8"/><circle cx="130" cy="60" r="8"/><path d="M70,68 L70,90 M130,68 L130,90"/><path d="M40,130 Q100,170 160,130"/></g><circle cx="100" cy="150" r="10" fill="#FBF6EE"/></svg>'
     };
+    const PRODUCT_GENERIC = '<svg viewBox="0 0 200 200" class="w-32 h-32"><polygon points="100,55 130,100 100,145 70,100" fill="#FBF6EE"/><polygon points="100,72 116,100 100,128 84,100" fill="#E8D9BE"/></svg>';
 
-    // WhatsApp link helpers exposed to Alpine
-    document.addEventListener('alpine:init', () => {
-      Alpine.data('waLink', () => ({
-        waUrl(extra) {
-          const text = extra || "Hi Azéle! ✨ I'd love to know more about your jewellery — could you share the latest collection?";
-          return `https://wa.me/${window.AZELE.WA_NUMBER}?text=${encodeURIComponent(text)}`;
-        }
-      }));
+    const DEFAULT_BG = 'radial-gradient(circle at 50% 50%, #F4EADB, #C9A567)';
+    const toUrl = (u) => u ? (u.startsWith('http') ? u : window.AZELE.API_BASE + u) : null;
+
+    const decorateProduct = (p) => ({
+      ...p,
+      bg: p.bg || DEFAULT_BG,
+      imageUrl: toUrl(p.image_url),
+      svg: PRODUCT_SVGS[p.cat] || PRODUCT_GENERIC,
+    });
+    const decorateCategory = (c) => ({
+      ...c,
+      bg: c.bg || DEFAULT_BG,
+      imageUrl: toUrl(c.image_url),
+      svg: CAT_SVGS[c.id] || CAT_GENERIC,
     });
 
-    // Built-in seed catalogue used when backend is unreachable
+    // Built-in seeds used only when the backend is unreachable
+    const FALLBACK_CATEGORIES = [
+      { id: 'necklaces', name: 'Necklaces',   caption: 'Pendants, chokers & layered chains', bg: 'radial-gradient(circle at 30% 30%, #F7E6C2, #E0C58A 60%, #B68B47)' },
+      { id: 'earrings',  name: 'Earrings',    caption: 'Studs, jhumkas & dainty drops',      bg: 'radial-gradient(circle at 70% 30%, #F1DCC7, #D7B989 60%, #A07E3F)' },
+      { id: 'bracelets', name: 'Bracelets',   caption: 'Tennis, beaded & cuff styles',       bg: 'radial-gradient(circle at 50% 60%, #F7E6C2, #C9A567 60%, #8B6A30)' },
+      { id: 'rings',     name: 'Rings',       caption: 'Statement, stackable & solitaires',  bg: 'radial-gradient(circle at 30% 60%, #F1DCC7, #C9A567 65%, #5C4630)' },
+      { id: 'anklets',   name: 'Anklets',     caption: 'Charms, payals & beaded delights',   bg: 'radial-gradient(circle at 60% 40%, #F1DCC7, #DCB984 60%, #A07E3F)' },
+      { id: 'sets',      name: 'Bridal Sets', caption: 'Curated for the big day',            bg: 'radial-gradient(circle at 50% 30%, #F1DCC7, #C9A567 60%, #5C4630)' },
+    ];
     const FALLBACK_PRODUCTS = [
       { id: 'f1', cat: 'necklaces', name: 'Layla Pendant', subtitle: 'Pearl drop on rose chain', price: '1,249', bg: 'radial-gradient(circle at 30% 30%, #F4EADB, #C9A567)' },
       { id: 'f2', cat: 'earrings', name: 'Saanvi Jhumka', subtitle: 'Traditional bell drop', price: '899', bg: 'radial-gradient(circle at 70% 30%, #F1DCC7, #A07E3F)' },
@@ -887,18 +794,55 @@
       { id: 'f12', cat: 'sets', name: 'Aaira Festive', subtitle: 'Mang tikka + jhumka', price: '3,299', bg: 'radial-gradient(circle at 50% 30%, #F1DCC7, #A07E3F)' }
     ];
 
-    const decorate = (p) => ({
-      ...p,
-      bg: p.bg || 'radial-gradient(circle at 50% 50%, #F4EADB, #C9A567)',
-      imageUrl: p.image_url ? (p.image_url.startsWith('http') ? p.image_url : window.AZELE.API_BASE + p.image_url) : null,
-      svg: SVGS[p.cat] || SVGS.necklaces
-    });
-
-    // Shop section: reactive product list with backend fetch + fallback
     document.addEventListener('alpine:init', () => {
-      Alpine.data('shopData', () => ({
+      // Shared catalogue store — single source of truth for categories + products
+      Alpine.store('az', {
+        categories: FALLBACK_CATEGORIES.map(decorateCategory),
+        products: FALLBACK_PRODUCTS.map(decorateProduct),
         filter: 'all',
-        products: FALLBACK_PRODUCTS.map(decorate),
+        loaded: false,
+        async load() {
+          let cats = null, prods = null;
+          try {
+            const r = await fetch(window.AZELE.API_BASE + '/api/categories');
+            if (r.ok) { const d = await r.json(); if (Array.isArray(d) && d.length) cats = d; }
+          } catch (e) {}
+          try {
+            const r = await fetch(window.AZELE.API_BASE + '/api/products');
+            if (r.ok) { const d = await r.json(); if (Array.isArray(d) && d.length) prods = d; }
+          } catch (e) {}
+          if (cats) this.categories = cats.map(decorateCategory);
+          if (prods) this.products = prods.map(decorateProduct);
+          if (!cats && !prods) console.info('Azéle backend offline — showing demo catalogue.');
+          this.loaded = true;
+        },
+        catName(slug) {
+          const c = this.categories.find(x => x.id === slug);
+          return c ? c.name : slug;
+        },
+      });
+
+      // WhatsApp link helper (nav, hero, contact buttons)
+      Alpine.data('waLink', () => ({
+        waUrl(extra) {
+          const text = extra || "Hi Azéle! ✨ I'd love to know more about your jewellery — could you share the latest collection?";
+          return `https://wa.me/${window.AZELE.WA_NUMBER}?text=${encodeURIComponent(text)}`;
+        }
+      }));
+
+      // Collections grid
+      Alpine.data('collectionsData', () => ({
+        tilts: ['-1.5deg', '1.5deg', '-1deg', '1deg', '-2deg', '2deg'],
+        get categories() { return Alpine.store('az').categories; },
+      }));
+
+      // Shop section — reads from the shared store
+      Alpine.data('shopData', () => ({
+        get filter() { return Alpine.store('az').filter; },
+        set filter(v) { Alpine.store('az').filter = v; },
+        get products() { return Alpine.store('az').products; },
+        get categories() { return Alpine.store('az').categories; },
+        catName(slug) { return Alpine.store('az').catName(slug); },
         waUrl(extra) {
           const text = extra || "Hi Azéle! ✨ I'd love to know more about your jewellery.";
           return `https://wa.me/${window.AZELE.WA_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -907,16 +851,6 @@
           const text = `Hi Azéle! ✨ I would love to order: ${p.name} (₹${p.price}). Could you share more details?`;
           return `https://wa.me/${window.AZELE.WA_NUMBER}?text=${encodeURIComponent(text)}`;
         },
-        async init() {
-          try {
-            const res = await fetch(window.AZELE.API_BASE + '/api/products');
-            if (!res.ok) throw new Error('offline');
-            const data = await res.json();
-            if (Array.isArray(data) && data.length) this.products = data.map(decorate);
-          } catch (e) {
-            console.info('Azéle backend offline — showing demo catalogue.');
-          }
-        }
       }));
     });
   </script>

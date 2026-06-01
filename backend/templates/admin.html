@@ -47,6 +47,7 @@
     border: 1px solid rgba(201,165,103,0.4); color: #5C4630; background: #FBF6EE;
   }
   .pill-cat.active { background: #3B2A1C; color: #C9A567; border-color: #3B2A1C; }
+  .seg-btn { padding: 10px 24px; border-radius: 999px; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; transition: all .3s; }
   .swatch {
     width: 100%; aspect-ratio: 1/1; border-radius: 12px; cursor: pointer;
     border: 2px solid transparent; transition: transform .3s, border-color .3s;
@@ -59,21 +60,19 @@
   }
   .product-tile { transition: transform .35s, box-shadow .35s; }
   .product-tile:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -15px rgba(160,126,63,0.35); }
-  .drop-zone { transition: border-color .3s, background .3s; }
-  .drop-zone.over { border-color: #C9A567; background: #FBF6EE; }
   .toast {
     position: fixed; top: 24px; right: 24px; z-index: 80;
     background: #3B2A1C; color: #FBF6EE; padding: 14px 22px;
     border-radius: 12px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.4);
     font-family: 'Cormorant Garamond', serif; font-size: 15px;
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 12px; max-width: 360px;
   }
   .toast.error { background: #8a2c2c; }
-  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: #C9A567; }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: #C9A567; flex-shrink: 0; }
   .toast.error .dot { background: #FBF6EE; }
 </style>
 </head>
-<body class="bg-ivory text-mocha min-h-screen" x-data="adminApp()" x-init="loadProducts()">
+<body class="bg-ivory text-mocha min-h-screen" x-data="adminApp()" x-init="loadAll()">
 
   <div class="grain pointer-events-none fixed inset-0 z-0 opacity-[0.06]"></div>
 
@@ -93,13 +92,14 @@
         <span class="h-8 w-px bg-champagne"></span>
         <div>
           <p class="text-[10px] uppercase tracking-[0.3em] text-deepgold">Catalogue Studio</p>
-          <p class="font-infant italic text-mocha/70 text-sm">Add, edit and arrange the pieces in your shop.</p>
+          <p class="font-infant italic text-mocha/70 text-sm">Curate the pieces and categories in your shop.</p>
         </div>
       </div>
       <div class="flex items-center gap-4">
         <a href="/" target="_blank" class="text-[11px] uppercase tracking-[0.25em] text-deepgold hover:text-espresso border-b border-gold/40 pb-1">View shop ↗</a>
         <span class="px-3 py-1.5 rounded-full bg-gold/15 text-deepgold text-xs">
-          <span x-text="products.length"></span> piece<span x-show="products.length !== 1">s</span> live
+          <span x-text="products.length"></span> piece<span x-show="products.length !== 1">s</span> ·
+          <span x-text="categories.length"></span> categor<span x-text="categories.length === 1 ? 'y' : 'ies'"></span>
         </span>
         <form method="post" action="{{ url_for('logout') }}" class="inline">
           <button type="submit" class="text-[11px] uppercase tracking-[0.25em] text-mocha/70 hover:text-espresso border-b border-mocha/30 pb-1">
@@ -110,148 +110,259 @@
     </div>
   </header>
 
-  <main class="relative z-10 max-w-7xl mx-auto px-8 py-10 grid lg:grid-cols-5 gap-10">
+  <main class="relative z-10 max-w-7xl mx-auto px-8 py-10">
 
-    <!-- ===== UPLOAD FORM ===== -->
-    <section class="lg:col-span-2">
-      <div class="bg-ivory border border-champagne/60 rounded-3xl p-8 shadow-[0_20px_50px_-25px_rgba(160,126,63,0.3)] sticky top-8">
-        <span class="font-script text-gold text-2xl">add a piece</span>
-        <h2 class="font-display text-4xl text-espresso leading-tight mt-1">New jewellery</h2>
-        <p class="font-infant italic text-mocha/70 mt-2">Fill in the details — it appears in the shop instantly.</p>
+    <!-- Tab switcher -->
+    <div class="flex justify-center mb-10">
+      <div class="inline-flex p-1 rounded-full bg-cream border border-champagne/60">
+        <button @click="tab = 'pieces'" class="seg-btn" :class="tab === 'pieces' ? 'bg-espresso text-ivory' : 'text-mocha hover:text-espresso'">Jewellery</button>
+        <button @click="tab = 'categories'" class="seg-btn" :class="tab === 'categories' ? 'bg-espresso text-ivory' : 'text-mocha hover:text-espresso'">Categories</button>
+      </div>
+    </div>
 
-        <form @submit.prevent="submit()" class="mt-7 space-y-5">
+    <!-- ============ JEWELLERY TAB ============ -->
+    <div x-show="tab === 'pieces'" class="grid lg:grid-cols-5 gap-10">
 
-          <!-- Category pills -->
-          <div>
-            <p class="field-label">Category</p>
-            <div class="mt-2 flex flex-wrap gap-2">
-              {% for c in categories %}
-              <button type="button" class="pill-cat" :class="form.cat === '{{ c }}' && 'active'"
-                @click="form.cat = '{{ c }}'">{{ c }}</button>
-              {% endfor %}
-            </div>
-          </div>
+      <!-- product form -->
+      <section class="lg:col-span-2">
+        <div class="bg-ivory border border-champagne/60 rounded-3xl p-8 shadow-[0_20px_50px_-25px_rgba(160,126,63,0.3)] sticky top-8">
+          <span class="font-script text-gold text-2xl">add a piece</span>
+          <h2 class="font-display text-4xl text-espresso leading-tight mt-1">New jewellery</h2>
+          <p class="font-infant italic text-mocha/70 mt-2">Fill in the details — it appears in the shop instantly.</p>
 
-          <label class="block">
-            <span class="field-label">Name</span>
-            <input class="field" type="text" required x-model="form.name" placeholder="e.g. Layla Pendant" />
-          </label>
+          <form @submit.prevent="submitProduct()" class="mt-7 space-y-5">
 
-          <label class="block">
-            <span class="field-label">Subtitle</span>
-            <input class="field" type="text" x-model="form.subtitle" placeholder="A short, romantic description" />
-          </label>
-
-          <div class="grid grid-cols-2 gap-4">
-            <label class="block">
-              <span class="field-label">Price (₹)</span>
-              <input class="field" type="text" x-model="form.price" placeholder="1249" />
-            </label>
-            <label class="block">
-              <span class="field-label">Image (optional)</span>
-              <input class="field" type="file" accept="image/*" @change="form.image = $event.target.files[0]" />
-            </label>
-          </div>
-
-          <label class="block">
-            <span class="field-label">Long description</span>
-            <textarea class="field resize-none" rows="3" x-model="form.description" placeholder="Materials, finish, story behind the piece..."></textarea>
-          </label>
-
-          <!-- BG swatches -->
-          <div>
-            <p class="field-label">Card backdrop</p>
-            <div class="mt-2 grid grid-cols-4 gap-3">
-              {% for bg in bgs %}
-              <button type="button" class="swatch" :class="form.bg === `{{ bg.value }}` && 'active'"
-                @click="form.bg = `{{ bg.value }}`"
-                style="background: {{ bg.value }};" title="{{ bg.name }}"></button>
-              {% endfor %}
-            </div>
-          </div>
-
-          <!-- Live preview -->
-          <div class="mt-4">
-            <p class="field-label mb-2">Preview</p>
-            <div class="rounded-2xl overflow-hidden border border-champagne/50" :style="`background: ${form.bg}`">
-              <div class="aspect-[4/3] relative flex items-center justify-center">
-                <template x-if="previewImage">
-                  <img :src="previewImage" class="absolute inset-0 w-full h-full object-cover" />
+            <div>
+              <p class="field-label">Category</p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <template x-for="c in categories" :key="c.id">
+                  <button type="button" class="pill-cat" :class="pForm.cat === c.id && 'active'"
+                    @click="pForm.cat = c.id" x-text="c.name"></button>
                 </template>
-                <template x-if="!previewImage">
-                  <div class="text-ivory/80 text-center">
-                    <p class="font-display text-3xl" x-text="form.name || 'Your piece'"></p>
-                    <p class="font-infant italic mt-1" x-text="form.subtitle || 'a glimpse of what arrives'"></p>
-                  </div>
+                <template x-if="categories.length === 0">
+                  <span class="text-mocha/50 text-sm font-infant italic">Add a category in the Categories tab first.</span>
                 </template>
-                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="form.cat"></span>
               </div>
             </div>
+
+            <label class="block">
+              <span class="field-label">Name</span>
+              <input class="field" type="text" required x-model="pForm.name" placeholder="e.g. Layla Pendant" />
+            </label>
+
+            <label class="block">
+              <span class="field-label">Subtitle</span>
+              <input class="field" type="text" x-model="pForm.subtitle" placeholder="A short, romantic description" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-4">
+              <label class="block">
+                <span class="field-label">Price (₹)</span>
+                <input class="field" type="text" x-model="pForm.price" placeholder="1249" />
+              </label>
+              <label class="block">
+                <span class="field-label">Image (optional)</span>
+                <input class="field" type="file" accept="image/*" @change="pForm.image = $event.target.files[0]" />
+              </label>
+            </div>
+
+            <label class="block">
+              <span class="field-label">Long description</span>
+              <textarea class="field resize-none" rows="3" x-model="pForm.description" placeholder="Materials, finish, story behind the piece..."></textarea>
+            </label>
+
+            <div>
+              <p class="field-label">Card backdrop</p>
+              <div class="mt-2 grid grid-cols-4 gap-3">
+                {% for bg in bgs %}
+                <button type="button" class="swatch" :class="pForm.bg === `{{ bg.value }}` && 'active'"
+                  @click="pForm.bg = `{{ bg.value }}`" style="background: {{ bg.value }};" title="{{ bg.name }}"></button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- live preview -->
+            <div class="mt-4">
+              <p class="field-label mb-2">Preview</p>
+              <div class="rounded-2xl overflow-hidden border border-champagne/50" :style="`background: ${pForm.bg}`">
+                <div class="aspect-[4/3] relative flex items-center justify-center">
+                  <template x-if="pPreview"><img :src="pPreview" class="absolute inset-0 w-full h-full object-cover" /></template>
+                  <template x-if="!pPreview">
+                    <div class="text-ivory/85 text-center px-4">
+                      <p class="font-display text-3xl" x-text="pForm.name || 'Your piece'"></p>
+                      <p class="font-infant italic mt-1" x-text="pForm.subtitle || 'a glimpse of what arrives'"></p>
+                    </div>
+                  </template>
+                  <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="catName(pForm.cat)"></span>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" :disabled="busyProduct || categories.length === 0"
+              class="w-full inline-flex items-center justify-center gap-3 bg-espresso text-ivory py-4 rounded-full hover:bg-gold hover:text-espresso transition uppercase tracking-[0.25em] text-[11px] disabled:opacity-50">
+              <span x-text="busyProduct ? 'Adding…' : 'Add to catalogue'"></span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- product list -->
+      <section class="lg:col-span-3">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
+          <div>
+            <span class="font-script text-gold text-2xl">your catalogue</span>
+            <h2 class="font-display text-4xl text-espresso leading-tight mt-1">Live pieces</h2>
           </div>
-
-          <button type="submit" :disabled="busy"
-            class="w-full inline-flex items-center justify-center gap-3 bg-espresso text-ivory py-4 rounded-full hover:bg-gold hover:text-espresso transition uppercase tracking-[0.25em] text-[11px] disabled:opacity-50">
-            <span x-text="busy ? 'Adding…' : 'Add to catalogue'"></span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ===== PRODUCT LIST ===== -->
-    <section class="lg:col-span-3">
-
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
-        <div>
-          <span class="font-script text-gold text-2xl">your catalogue</span>
-          <h2 class="font-display text-4xl text-espresso leading-tight mt-1">Live pieces</h2>
+          <div class="flex flex-wrap gap-2">
+            <button class="pill-cat" :class="filter === 'all' && 'active'" @click="filter = 'all'">all</button>
+            <template x-for="c in categories" :key="c.id">
+              <button class="pill-cat" :class="filter === c.id && 'active'" @click="filter = c.id" x-text="c.name"></button>
+            </template>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button class="pill-cat" :class="filter === 'all' && 'active'" @click="filter = 'all'">all</button>
-          {% for c in categories %}
-          <button class="pill-cat" :class="filter === '{{ c }}' && 'active'" @click="filter = '{{ c }}'">{{ c }}</button>
-          {% endfor %}
+
+        <div x-show="loading" class="text-center py-20 text-mocha/60 font-infant italic">Loading the catalogue…</div>
+        <div x-show="!loading && filteredProducts.length === 0" class="text-center py-20">
+          <p class="font-infant italic text-mocha/60 text-lg">Nothing here yet — add your first piece on the left.</p>
         </div>
-      </div>
 
-      <div x-show="loading" class="text-center py-20 text-mocha/60 font-infant italic">Loading the catalogue…</div>
+        <div class="grid sm:grid-cols-2 gap-5">
+          <template x-for="p in filteredProducts" :key="p.id">
+            <article class="product-tile bg-ivory border border-champagne/60 rounded-2xl overflow-hidden">
+              <div class="aspect-[4/3] relative flex items-center justify-center" :style="`background: ${p.bg}`">
+                <template x-if="p.image_url"><img :src="p.image_url" :alt="p.name" class="absolute inset-0 w-full h-full object-cover" /></template>
+                <template x-if="!p.image_url"><span class="font-display text-3xl text-ivory/85 px-4 text-center" x-text="p.name"></span></template>
+                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="catName(p.cat)"></span>
+                <button @click="removeProduct(p)" class="absolute top-3 right-3 w-8 h-8 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-red-600 hover:text-white transition" title="Remove">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                </button>
+              </div>
+              <div class="px-5 py-4">
+                <h3 class="font-display text-2xl text-espresso leading-tight" x-text="p.name"></h3>
+                <p class="font-infant italic text-mocha/60 text-sm mt-0.5" x-text="p.subtitle || '—'"></p>
+                <div class="flex items-center justify-between mt-3">
+                  <p class="text-deepgold font-medium">₹<span x-text="p.price"></span></p>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-mocha/50" x-text="timeAgo(p.created_at)"></p>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+    </div>
 
-      <div x-show="!loading && filteredProducts.length === 0" class="text-center py-20">
-        <p class="font-infant italic text-mocha/60 text-lg">Nothing here yet — add your first piece on the left.</p>
-      </div>
+    <!-- ============ CATEGORIES TAB ============ -->
+    <div x-show="tab === 'categories'" class="grid lg:grid-cols-5 gap-10">
 
-      <div class="grid sm:grid-cols-2 gap-5">
-        <template x-for="p in filteredProducts" :key="p.id">
-          <article class="product-tile bg-ivory border border-champagne/60 rounded-2xl overflow-hidden">
-            <div class="aspect-[4/3] relative flex items-center justify-center" :style="`background: ${p.bg}`">
-              <template x-if="p.image_url">
-                <img :src="p.image_url" :alt="p.name" class="absolute inset-0 w-full h-full object-cover" />
-              </template>
-              <template x-if="!p.image_url">
-                <span class="font-display text-3xl text-ivory/85" x-text="p.name"></span>
-              </template>
-              <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full" x-text="p.cat"></span>
-              <button @click="remove(p)" class="absolute top-3 right-3 w-8 h-8 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-red-600 hover:text-white transition" title="Remove">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      <!-- category form (add / edit) -->
+      <section class="lg:col-span-2">
+        <div class="bg-ivory border border-champagne/60 rounded-3xl p-8 shadow-[0_20px_50px_-25px_rgba(160,126,63,0.3)] sticky top-8">
+          <span class="font-script text-gold text-2xl" x-text="cForm.id ? 'edit category' : 'add a category'"></span>
+          <h2 class="font-display text-4xl text-espresso leading-tight mt-1" x-text="cForm.id ? 'Edit category' : 'New category'"></h2>
+          <p class="font-infant italic text-mocha/70 mt-2">Name it, describe it, and give it a thumbnail for the home page.</p>
+
+          <form @submit.prevent="submitCat()" class="mt-7 space-y-5">
+
+            <label class="block">
+              <span class="field-label">Category name</span>
+              <input class="field" type="text" required x-model="cForm.name" placeholder="e.g. Necklaces" />
+            </label>
+
+            <label class="block">
+              <span class="field-label">Caption</span>
+              <input class="field" type="text" x-model="cForm.caption" placeholder="Pendants, chokers & layered chains" />
+            </label>
+
+            <label class="block">
+              <span class="field-label" x-text="cForm.id ? 'Replace thumbnail (optional)' : 'Thumbnail image (optional)'"></span>
+              <input class="field" type="file" accept="image/*" @change="cForm.image = $event.target.files[0]" />
+            </label>
+
+            <div>
+              <p class="field-label">Card backdrop <span class="normal-case tracking-normal opacity-60">(shown behind the image / when empty)</span></p>
+              <div class="mt-2 grid grid-cols-4 gap-3">
+                {% for bg in bgs %}
+                <button type="button" class="swatch" :class="cForm.bg === `{{ bg.value }}` && 'active'"
+                  @click="cForm.bg = `{{ bg.value }}`" style="background: {{ bg.value }};" title="{{ bg.name }}"></button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- live preview -->
+            <div class="mt-4">
+              <p class="field-label mb-2">Preview</p>
+              <div class="rounded-2xl overflow-hidden border border-champagne/50" :style="`background: ${cForm.bg}`">
+                <div class="aspect-[4/3] relative flex items-center justify-center">
+                  <template x-if="cPreview"><img :src="cPreview" class="absolute inset-0 w-full h-full object-cover" /></template>
+                  <template x-if="!cPreview">
+                    <div class="text-ivory/85 text-center px-4">
+                      <p class="font-display text-3xl" x-text="cForm.name || 'Category name'"></p>
+                      <p class="font-infant italic mt-1" x-text="cForm.caption || 'a short description'"></p>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="submit" :disabled="busyCat"
+                class="flex-1 inline-flex items-center justify-center gap-3 bg-espresso text-ivory py-4 rounded-full hover:bg-gold hover:text-espresso transition uppercase tracking-[0.25em] text-[11px] disabled:opacity-50">
+                <span x-text="busyCat ? 'Saving…' : (cForm.id ? 'Save changes' : 'Add category')"></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" x-show="cForm.id" @click="startNewCat()"
+                class="px-5 py-4 rounded-full border border-champagne/60 text-mocha hover:text-espresso transition uppercase tracking-[0.2em] text-[11px]">
+                Cancel
               </button>
             </div>
-            <div class="px-5 py-4">
-              <h3 class="font-display text-2xl text-espresso leading-tight" x-text="p.name"></h3>
-              <p class="font-infant italic text-mocha/60 text-sm mt-0.5" x-text="p.subtitle || '—'"></p>
-              <div class="flex items-center justify-between mt-3">
-                <p class="text-deepgold font-medium">₹<span x-text="p.price"></span></p>
-                <p class="text-[10px] uppercase tracking-[0.2em] text-mocha/50" x-text="timeAgo(p.created_at)"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- category list -->
+      <section class="lg:col-span-3">
+        <div class="mb-7">
+          <span class="font-script text-gold text-2xl">your categories</span>
+          <h2 class="font-display text-4xl text-espresso leading-tight mt-1">Collections on the home page</h2>
+          <p class="font-infant italic text-mocha/60 mt-1">These appear as cards in the "Our collections" section and as shop filters.</p>
+        </div>
+
+        <div x-show="loading" class="text-center py-20 text-mocha/60 font-infant italic">Loading categories…</div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <template x-for="c in categories" :key="c.id">
+            <article class="product-tile bg-ivory border border-champagne/60 rounded-2xl overflow-hidden">
+              <div class="aspect-[4/3] relative flex items-center justify-center" :style="`background: ${c.bg}`">
+                <template x-if="c.image_url"><img :src="c.image_url" :alt="c.name" class="absolute inset-0 w-full h-full object-cover" /></template>
+                <template x-if="!c.image_url"><span class="font-display text-3xl text-ivory/85 px-4 text-center" x-text="c.name"></span></template>
+                <span class="absolute top-3 left-3 text-[10px] uppercase tracking-[0.2em] bg-ivory/85 backdrop-blur text-espresso px-3 py-1 rounded-full">
+                  <span x-text="countInCat(c.id)"></span> piece<span x-show="countInCat(c.id) !== 1">s</span>
+                </span>
+                <div class="absolute top-3 right-3 flex gap-2">
+                  <button @click="editCat(c)" class="w-8 h-8 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-gold hover:text-ivory transition" title="Edit">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button @click="removeCat(c)" class="w-8 h-8 grid place-content-center rounded-full bg-ivory/85 backdrop-blur text-espresso hover:bg-red-600 hover:text-white transition" title="Delete">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        </template>
-      </div>
-    </section>
+              <div class="px-5 py-4">
+                <h3 class="font-display text-2xl text-espresso leading-tight" x-text="c.name"></h3>
+                <p class="font-infant italic text-mocha/60 text-sm mt-0.5" x-text="c.caption || '—'"></p>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-mocha/45 mt-2">slug · <span x-text="c.id"></span></p>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+    </div>
 
   </main>
 
   <footer class="relative z-10 max-w-7xl mx-auto px-8 py-10 border-t border-champagne/40 mt-10 text-center text-mocha/60 text-sm">
-    Azéle Catalogue Studio · changes save instantly to <code>data/products.json</code>
+    Azéle Catalogue Studio · changes save instantly to <code>data/products.json</code> &amp; <code>data/categories.json</code>
   </footer>
 
 <script>
@@ -259,36 +370,29 @@
 
   function adminApp() {
     return {
+      tab: 'pieces',
       loading: true,
-      busy: false,
+      busyProduct: false,
+      busyCat: false,
       products: [],
+      categories: [],
       filter: 'all',
       toast: { show: false, message: '', type: 'ok' },
-      form: {
-        cat: 'necklaces',
-        name: '',
-        subtitle: '',
-        price: '',
-        description: '',
-        bg: PRESET_BGS_FALLBACK,
-        image: null,
-      },
 
-      get filteredProducts() {
-        if (this.filter === 'all') return this.products;
-        return this.products.filter(p => p.cat === this.filter);
-      },
+      pForm: { cat: '', name: '', subtitle: '', price: '', description: '', bg: PRESET_BGS_FALLBACK, image: null },
+      cForm: { id: null, name: '', caption: '', bg: PRESET_BGS_FALLBACK, image: null, existingImage: null },
 
-      get previewImage() {
-        if (!this.form.image) return null;
-        return URL.createObjectURL(this.form.image);
-      },
-
-      async loadProducts() {
+      // ---------- load ----------
+      async loadAll() {
         this.loading = true;
         try {
-          const r = await fetch('/api/products');
-          this.products = await r.json();
+          const [cats, prods] = await Promise.all([
+            fetch('/api/categories').then(r => r.json()),
+            fetch('/api/products').then(r => r.json()),
+          ]);
+          this.categories = cats;
+          this.products = prods;
+          if (!this.pForm.cat && cats.length) this.pForm.cat = cats[0].id;
         } catch (e) {
           this.notify('Could not reach the API', 'error');
         } finally {
@@ -296,30 +400,42 @@
         }
       },
 
-      async submit() {
-        if (!this.form.name.trim()) return this.notify('Give the piece a name first', 'error');
-        this.busy = true;
+      catName(slug) {
+        const c = this.categories.find(x => x.id === slug);
+        return c ? c.name : (slug || '—');
+      },
+
+      // ---------- products ----------
+      get filteredProducts() {
+        if (this.filter === 'all') return this.products;
+        return this.products.filter(p => p.cat === this.filter);
+      },
+      get pPreview() {
+        return this.pForm.image ? URL.createObjectURL(this.pForm.image) : null;
+      },
+
+      async submitProduct() {
+        if (!this.pForm.name.trim()) return this.notify('Give the piece a name first', 'error');
+        if (!this.pForm.cat) return this.notify('Pick a category first', 'error');
+        this.busyProduct = true;
         try {
           const fd = new FormData();
-          ['cat','name','subtitle','price','description','bg'].forEach(k => fd.append(k, this.form[k] ?? ''));
-          if (this.form.image) fd.append('image', this.form.image);
+          ['cat', 'name', 'subtitle', 'price', 'description', 'bg'].forEach(k => fd.append(k, this.pForm[k] ?? ''));
+          if (this.pForm.image) fd.append('image', this.pForm.image);
           const r = await fetch('/api/products', { method: 'POST', body: fd });
-          if (!r.ok) {
-            const e = await r.json().catch(()=>({error:'failed'}));
-            throw new Error(e.error || 'failed');
-          }
+          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'failed'); }
           const created = await r.json();
           this.products.unshift(created);
           this.notify(`✦ ${created.name} added to the catalogue`);
-          this.resetForm();
+          this.resetProductForm();
         } catch (e) {
           this.notify(e.message, 'error');
         } finally {
-          this.busy = false;
+          this.busyProduct = false;
         }
       },
 
-      async remove(p) {
+      async removeProduct(p) {
         if (!confirm(`Remove "${p.name}" from the catalogue?`)) return;
         try {
           const r = await fetch('/api/products/' + p.id, { method: 'DELETE' });
@@ -331,28 +447,94 @@
         }
       },
 
-      resetForm() {
-        this.form.name = '';
-        this.form.subtitle = '';
-        this.form.price = '';
-        this.form.description = '';
-        this.form.image = null;
-        // keep cat and bg as defaults for fast repeat uploads
+      resetProductForm() {
+        this.pForm.name = '';
+        this.pForm.subtitle = '';
+        this.pForm.price = '';
+        this.pForm.description = '';
+        this.pForm.image = null;
+        // keep cat + bg for fast repeat uploads
       },
 
-      notify(message, type='ok') {
+      // ---------- categories ----------
+      get cPreview() {
+        if (this.cForm.image) return URL.createObjectURL(this.cForm.image);
+        return this.cForm.existingImage || null;
+      },
+      countInCat(id) {
+        return this.products.filter(p => p.cat === id).length;
+      },
+
+      startNewCat() {
+        this.cForm = { id: null, name: '', caption: '', bg: PRESET_BGS_FALLBACK, image: null, existingImage: null };
+      },
+
+      editCat(c) {
+        this.cForm = { id: c.id, name: c.name, caption: c.caption || '', bg: c.bg || PRESET_BGS_FALLBACK, image: null, existingImage: c.image_url || null };
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      async submitCat() {
+        if (!this.cForm.name.trim()) return this.notify('Give the category a name', 'error');
+        this.busyCat = true;
+        try {
+          const fd = new FormData();
+          fd.append('name', this.cForm.name);
+          fd.append('caption', this.cForm.caption ?? '');
+          fd.append('bg', this.cForm.bg);
+          if (this.cForm.image) fd.append('image', this.cForm.image);
+
+          const editing = !!this.cForm.id;
+          const url = editing ? '/api/categories/' + this.cForm.id : '/api/categories';
+          const r = await fetch(url, { method: editing ? 'PATCH' : 'POST', body: fd });
+          if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'failed'); }
+          const saved = await r.json();
+
+          if (editing) {
+            const i = this.categories.findIndex(c => c.id === saved.id);
+            if (i > -1) this.categories[i] = saved;
+            this.notify(`✦ ${saved.name} updated`);
+          } else {
+            this.categories.push(saved);
+            if (!this.pForm.cat) this.pForm.cat = saved.id;
+            this.notify(`✦ ${saved.name} added`);
+          }
+          this.startNewCat();
+        } catch (e) {
+          this.notify(e.message, 'error');
+        } finally {
+          this.busyCat = false;
+        }
+      },
+
+      async removeCat(c) {
+        if (!confirm(`Remove the "${c.name}" category?`)) return;
+        try {
+          const r = await fetch('/api/categories/' + c.id, { method: 'DELETE' });
+          if (r.status === 409) { const e = await r.json(); return this.notify(e.error, 'error'); }
+          if (!r.ok && r.status !== 204) throw new Error('failed');
+          this.categories = this.categories.filter(x => x.id !== c.id);
+          if (this.cForm.id === c.id) this.startNewCat();
+          this.notify(`${c.name} removed`);
+        } catch (e) {
+          this.notify('Could not remove the category', 'error');
+        }
+      },
+
+      // ---------- misc ----------
+      notify(message, type = 'ok') {
         this.toast = { show: true, message, type };
         clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => this.toast.show = false, 3000);
+        this._toastTimer = setTimeout(() => this.toast.show = false, 3200);
       },
 
       timeAgo(ts) {
         if (!ts) return '';
-        const diff = Date.now()/1000 - ts;
+        const diff = Date.now() / 1000 - ts;
         if (diff < 60) return 'just now';
-        if (diff < 3600) return Math.floor(diff/60) + 'm ago';
-        if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
-        return Math.floor(diff/86400) + 'd ago';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
       }
     }
   }
